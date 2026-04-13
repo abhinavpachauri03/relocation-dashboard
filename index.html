@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>India Relocation Dashboard — Abhinav & Ameya</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:#f5f5f0;color:#1a1a1a;font-size:15px;line-height:1.6}
+.container{max-width:900px;margin:0 auto;padding:24px 20px}
+.header{margin-bottom:28px;padding-bottom:20px;border-bottom:1px solid #e0ddd6}
+.header h1{font-size:22px;font-weight:600;color:#1a1a1a;margin-bottom:4px}
+.header p{font-size:13px;color:#666;margin-bottom:12px}
+.header-meta{display:flex;gap:12px;flex-wrap:wrap}
+.meta-chip{font-size:12px;padding:4px 12px;border-radius:20px;background:#fff;border:1px solid #e0ddd6;color:#555}
+
+.timeline{display:flex;gap:0;margin-bottom:28px;overflow-x:auto;padding-bottom:4px}
+.tl-item{flex:1;min-width:150px;padding:12px 14px;border:1px solid #e0ddd6;background:#fff;position:relative}
+.tl-item:first-child{border-radius:8px 0 0 8px}
+.tl-item:last-child{border-radius:0 8px 8px 0}
+.tl-item+.tl-item{border-left:none}
+.tl-date{font-size:10px;font-weight:600;color:#888;margin-bottom:4px;text-transform:uppercase;letter-spacing:0.5px}
+.tl-label{font-size:13px;font-weight:600;color:#1a1a1a}
+.tl-sub{font-size:11px;color:#888;margin-top:2px}
+.tl-item.urgent{background:#fff5f5;border-color:#f5a0a0}
+.tl-item.urgent .tl-date{color:#c0392b}
+.tl-item.urgent .tl-label{color:#922b21}
+.tl-item.current{background:#eef4fd;border-color:#7eb3e8}
+.tl-item.current .tl-date{color:#1a5fa8}
+.tl-item.current .tl-label{color:#0d3d75}
+
+.tab-bar{display:flex;gap:0;border-bottom:1px solid #e0ddd6;margin-bottom:20px;background:#fff;border-radius:8px 8px 0 0;overflow:hidden;border:1px solid #e0ddd6;border-bottom:none}
+.tab{font-size:13px;padding:12px 20px;cursor:pointer;color:#666;background:transparent;border:none;border-bottom:2px solid transparent;font-family:inherit}
+.tab:hover{background:#f9f8f5;color:#333}
+.tab.active{color:#1a1a1a;font-weight:600;border-bottom:2px solid #1a1a1a;background:#fff}
+.tab-content{display:none}
+.tab-content.active{display:block}
+
+.progress-wrap{background:#fff;border:1px solid #e0ddd6;border-radius:8px;padding:14px 16px;margin-bottom:20px}
+.progress-label{font-size:13px;color:#555;margin-bottom:8px}
+.progress-bar{height:6px;background:#e8e6e0;border-radius:3px;overflow:hidden}
+.progress-fill{height:100%;background:#2563eb;border-radius:3px;transition:width 0.3s}
+
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px}
+.filter-btn{font-size:12px;padding:6px 14px;border-radius:20px;border:1px solid #ddd;background:#fff;color:#555;cursor:pointer;font-family:inherit}
+.filter-btn:hover{background:#f0efe9;border-color:#bbb}
+.filter-btn.active{background:#1a1a1a;color:#fff;border-color:#1a1a1a;font-weight:500}
+
+.section-header{display:flex;align-items:center;gap:10px;margin-bottom:12px;margin-top:24px}
+.section-header:first-child{margin-top:0}
+.section-title{font-size:15px;font-weight:600;color:#1a1a1a}
+.section-count{font-size:12px;color:#888;background:#f0efe9;padding:2px 8px;border-radius:10px}
+
+.item-card{background:#fff;border:1px solid #e0ddd6;border-radius:8px;padding:14px 16px;margin-bottom:8px;display:flex;gap:12px;align-items:flex-start;transition:border-color 0.15s}
+.item-card:hover{border-color:#bbb}
+.urgency-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;margin-top:6px}
+.dot-red{background:#e74c3c}
+.dot-amber{background:#f39c12}
+.dot-green{background:#27ae60}
+.check{width:20px;height:20px;border:1.5px solid #ccc;border-radius:5px;flex-shrink:0;margin-top:1px;cursor:pointer;display:flex;align-items:center;justify-content:center;background:#fff;transition:all 0.15s}
+.check:hover{border-color:#888}
+.check.done{background:#e8f5e9;border-color:#43a047}
+.check-mark{display:none;width:11px;height:7px;border-left:2px solid #2e7d32;border-bottom:2px solid #2e7d32;transform:rotate(-45deg) translateY(-1px)}
+.check.done .check-mark{display:block}
+.item-body{flex:1;min-width:0}
+.item-title{font-size:14px;font-weight:600;color:#1a1a1a;margin-bottom:5px;line-height:1.4}
+.item-title.done{text-decoration:line-through;color:#aaa}
+.item-why{font-size:13px;color:#555;line-height:1.5;margin-bottom:8px}
+.item-meta{display:flex;gap:8px;flex-wrap:wrap}
+.meta-tag{font-size:11px;padding:3px 9px;border-radius:20px;background:#f5f5f0;color:#666;border:1px solid #e8e6e0}
+.meta-owner{background:#eef4fd;color:#1a5fa8;border-color:#bcd4f0}
+
+.open-q{background:#fff;border:1px solid #e0ddd6;border-radius:8px;padding:12px 16px;margin-bottom:8px}
+.open-q-tag{font-size:11px;font-weight:600;color:#888;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:4px}
+.open-q p{font-size:13px;color:#333;line-height:1.5}
+
+.gap-card{background:#fff;border:1px solid #e0ddd6;border-radius:8px;padding:12px 16px;margin-bottom:8px;border-left:3px solid #f39c12}
+.gap-card.critical{border-left-color:#e74c3c}
+.gap-card.post{border-left-color:#27ae60}
+.gap-tag{font-size:11px;font-weight:600;color:#888;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:4px}
+.gap-card.critical .gap-tag{color:#c0392b}
+.gap-card p{font-size:13px;color:#333;line-height:1.5}
+
+.empty-state{font-size:14px;color:#888;padding:20px 0;text-align:center}
+
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:#666;margin-bottom:20px}
+.legend-item{display:flex;align-items:center;gap:6px}
+.legend-dot{width:8px;height:8px;border-radius:50%}
+
+.sessions-note{background:#eef4fd;border:1px solid #bcd4f0;border-radius:8px;padding:12px 16px;margin-bottom:20px;font-size:13px;color:#1a5fa8}
+
+@media print{
+  .filters,.tab-bar{display:none}
+  .tab-content{display:block!important}
+  .item-card{break-inside:avoid;page-break-inside:avoid}
+}
+</style>
+</head>
+<body>
+<div class="container">
+
+<div class="header">
+  <h1>India Relocation — Execution Dashboard</h1>
+  <p>Abhinav Pachauri & Ameya &nbsp;·&nbsp; Based on 4 CPA sessions + CPA checklist &nbsp;·&nbsp; Departure: May 26, 2026</p>
+  <div class="header-meta">
+    <span class="meta-chip">39 action items</span>
+    <span class="meta-chip">9 open decisions</span>
+    <span class="meta-chip">RNOR ends Mar 31, 2028</span>
+    <span class="meta-chip">CPA: Dinesh Aarjav &amp; Associates</span>
+  </div>
+</div>
+
+<div class="timeline">
+  <div class="tl-item urgent">
+    <div class="tl-date">NOW → MAY 26</div>
+    <div class="tl-label">Before departure</div>
+    <div class="tl-sub">Atlanta → India</div>
+  </div>
+  <div class="tl-item current">
+    <div class="tl-date">JUN–DEC 2026</div>
+    <div class="tl-label">Year of return</div>
+    <div class="tl-sub">NR status in India</div>
+  </div>
+  <div class="tl-item">
+    <div class="tl-date">JAN 2027</div>
+    <div class="tl-label">NRA status begins</div>
+    <div class="tl-sub">Golden window opens</div>
+  </div>
+  <div class="tl-item">
+    <div class="tl-date">MAR 31, 2028</div>
+    <div class="tl-label">RNOR ends</div>
+    <div class="tl-sub">Golden window closes</div>
+  </div>
+  <div class="tl-item">
+    <div class="tl-date">APR 1, 2028+</div>
+    <div class="tl-label">ROR begins</div>
+    <div class="tl-sub">Full India tax resident</div>
+  </div>
+</div>
+
+<div class="tab-bar">
+  <button class="tab active" onclick="showTab('actions',this)">Action items (39)</button>
+  <button class="tab" onclick="showTab('decisions',this)">Open decisions (9)</button>
+  <button class="tab" onclick="showTab('gaps',this)">Gaps &amp; flags</button>
+  <button class="tab" onclick="showTab('sessions',this)">Session log</button>
+</div>
+
+<!-- ACTIONS TAB -->
+<div class="tab-content active" id="tab-actions">
+  <div class="progress-wrap">
+    <div class="progress-label" id="prog-label">0 of 39 items completed</div>
+    <div class="progress-bar"><div class="progress-fill" id="prog-fill" style="width:0%"></div></div>
+  </div>
+  <div class="legend">
+    <span class="legend-item"><span class="legend-dot" style="background:#e74c3c"></span>Before departure (urgent)</span>
+    <span class="legend-item"><span class="legend-dot" style="background:#f39c12"></span>2026</span>
+    <span class="legend-item"><span class="legend-dot" style="background:#27ae60"></span>2027–2028</span>
+  </div>
+  <div class="filters">
+    <button class="filter-btn active" onclick="filter('all',this)">All</button>
+    <button class="filter-btn" onclick="filter('red',this)">🔴 Urgent</button>
+    <button class="filter-btn" onclick="filter('amber',this)">🟡 2026</button>
+    <button class="filter-btn" onclick="filter('green',this)">🟢 2027–2028</button>
+    <button class="filter-btn" onclick="filter('abhinav',this)">Abhinav</button>
+    <button class="filter-btn" onclick="filter('ameya',this)">Ameya</button>
+    <button class="filter-btn" onclick="filter('both',this)">Both</button>
+    <button class="filter-btn" onclick="filter('cpa',this)">CPA</button>
+  </div>
+  <div id="items-container"></div>
+</div>
+
+<!-- DECISIONS TAB -->
+<div class="tab-content" id="tab-decisions">
+  <div class="open-q"><div class="open-q-tag">401(k) strategy</div><p>Withdraw during RNOR (CPA strongly recommended — "do not waste this window") vs. hold until age 59.5? Holding means complex ROR taxation in India and possible double tax on earnings.</p></div>
+  <div class="open-q"><div class="open-q-tag">Roth 401(k) — Ameya</div><p>Withdraw during RNOR (simplest, no India tax) vs. retain and avoid Form 10EEE (invest in non-dividend growth assets, pay only ~14.95% LTCG in India). First confirm if McKinsey 401(k) is fully Roth or mixed Traditional/Roth.</p></div>
+  <div class="open-q"><div class="open-q-tag">2026 U.S. tax return filing status</div><p>File as full-year resident (simpler, standard deduction) vs. dual-status return (complex, paper-filed, no standard deduction for NRA portion — but gains made after May departure not taxed in U.S.). Relevant if selling stocks or buying property post-May 2026.</p></div>
+  <div class="open-q"><div class="open-q-tag">Kolkata property purchase</div><p>Buy under one name only to preserve Section 54F opportunity for the other spouse. Whose name? Under-construction vs. ready-to-move also affects Section 54F timeline: 2 years (ready) vs. 3 years (under construction).</p></div>
+  <div class="open-q"><div class="open-q-tag">Life insurance as estate tax hedge</div><p>Buy in U.S. or India (India much cheaper per CPA) to cover estate tax liability on retained U.S. assets — especially 401(k) which cannot go into a trust. How much coverage needed depends on total U.S. asset value above $60k NRA threshold.</p></div>
+  <div class="open-q"><div class="open-q-tag">Dubai / Middle East real estate</div><p>Legal if using clean money with full disclosure to India tax authorities. India tax dept actively issuing notices for undisclosed foreign real estate. Is the return on investment worth the compliance overhead?</p></div>
+  <div class="open-q"><div class="open-q-tag">Section 89A / Form 10EEE</div><p>Do NOT file if any plans to return to U.S. (filing is irreversible and locks you into Indian tax treatment). Confirm this is a permanent move before filing in first ROR ITR. Covers Traditional 401(k) clearly; Roth applicability is debated.</p></div>
+  <div class="open-q"><div class="open-q-tag">Irish ETFs via IBKR</div><p>CPA checklist suggests Irish ETFs (via Interactive Brokers) as a better vehicle for dollar exposure than holding U.S. assets directly. More tax-efficient for NRIs. Worth exploring once settled in India.</p></div>
+  <div class="open-q"><div class="open-q-tag">HUF (Hindu Undivided Family)</div><p>A tax planning vehicle in India that can reduce overall family tax burden. CPA checklist flags it as worth evaluating after return. Useful if income from family newspaper business is significant.</p></div>
+</div>
+
+<!-- GAPS TAB -->
+<div class="tab-content" id="tab-gaps">
+  <div class="section-header" style="margin-top:0"><span class="section-title">Assets not yet discussed in any session</span></div>
+  <div class="gap-card"><div class="gap-tag">⚠ Not discussed</div><p><strong>Mutual Funds — India (Abhinav individual).</strong> No tax treatment discussed. Will need India broker notification on return.</p></div>
+  <div class="gap-card"><div class="gap-tag">⚠ Not discussed</div><p><strong>Fixed Deposit — Ameya (India).</strong> NRE FD will convert to Resident FD automatically on intimation. No treatment discussed beyond this.</p></div>
+  <div class="gap-card"><div class="gap-tag">⚠ Not discussed</div><p><strong>High Yield Savings Accounts (both — U.S.).</strong> Should these be closed or retained? No direction given in any session.</p></div>
+  <div class="gap-card"><div class="gap-tag">⚠ Not discussed in depth</div><p><strong>Angel Fund investments — Rotoris, Atomgrid, Light Fury Games, Pointo (VCat syndicate).</strong> Noted in Session 4 but no tax treatment, reporting, or exit strategy discussed. These are AIFs and will need disclosure in ROR ITR.</p></div>
+  <div class="gap-card"><div class="gap-tag">⚠ Confirm existence</div><p><strong>529 college savings account.</strong> Mentioned by CPA in estate tax context. Not in asset inventory. Do you have one? If yes, add to Google Sheet and discuss treatment.</p></div>
+  <div class="gap-card"><div class="gap-tag">⚠ Confirm</div><p><strong>EPF (Employee Provident Fund).</strong> If either of you worked in India before moving to the U.S., there may be unclaimed EPF balance. Check and consider withdrawing.</p></div>
+
+  <div class="section-header"><span class="section-title">Compliance items not yet covered in sessions</span></div>
+  <div class="gap-card critical"><div class="gap-tag">🚨 Time-sensitive — before departure</div><p><strong>Health insurance.</strong> Most India policies have a 2-year waiting period on coverage. Starting a policy now means you are covered by mid-2028. Waiting until you return to India loses those 2 years entirely.</p></div>
+  <div class="gap-card critical"><div class="gap-tag">🚨 Before departure — raise with CPA</div><p><strong>Residency termination statement.</strong> Must be filed with 1040-NR in your last year of U.S. residency. Required under Treasury Reg 26 CFR §301.7701(b)-8. Not discussed in any session. Raise with CPA immediately.</p></div>
+  <div class="gap-card critical"><div class="gap-tag">🚨 Before departure</div><p><strong>Power of Attorney / Special POA.</strong> Needed to manage U.S. affairs remotely — signing documents, closing accounts, legal matters. Much harder to set up from India.</p></div>
+  <div class="gap-card"><div class="gap-tag">Post-return — before ROR (Apr 2028)</div><p><strong>LRS (Liberalised Remittance Scheme).</strong> Once ROR, transfers from India to U.S. are capped at ~$250,000/year with TCS. Any large fund transfers you want to make to the U.S. must happen before April 2028.</p></div>
+  <div class="gap-card post"><div class="gap-tag">Post-return</div><p><strong>Demat / Trading accounts in India.</strong> Notify all Indian brokers (demat, trading, mutual fund) about your return and update residential status to "Resident."</p></div>
+  <div class="gap-card post"><div class="gap-tag">Post-return (6 months)</div><p><strong>PAN-Aadhaar linking &amp; portal update.</strong> Mandatory after 6 months of return. Update residential status to "Resident" on Income Tax portal and link PAN with Aadhaar.</p></div>
+  <div class="gap-card post"><div class="gap-tag">Post-return (from ROR — Apr 2028)</div><p><strong>Foreign asset disclosure in ROR ITR filings.</strong> Mandatory once ROR. Penalty is ₹10 lakh under the Black Money Act for non-disclosure. Covers all U.S. accounts, brokerage, retirement accounts, and any foreign real estate.</p></div>
+  <div class="gap-card post"><div class="gap-tag">Post-return — raise with CPA</div><p><strong>FBAR / Form 8938 post-relocation obligations.</strong> U.S. reporting requirements for foreign financial accounts. Not fully discussed in any session. Confirm with CPA what continues to apply once NRA.</p></div>
+  <div class="gap-card post"><div class="gap-tag">Documentation — do now</div><p><strong>Maintain records.</strong> CPA checklist requires: bank statements for last 3 years, U.S. tax returns for last 5 years, bank account closure letters, investment records, U.S. identity proofs. Gather and save now — harder to retrieve after leaving.</p></div>
+</div>
+
+<!-- SESSIONS TAB -->
+<div class="tab-content" id="tab-sessions">
+  <div class="sessions-note">Summary of all 4 CPA sessions. This is a reference log — for action items, use the Action items tab.</div>
+
+  <div class="section-header" style="margin-top:0"><span class="section-title">Session 1 — Bank accounts, W-8BEN, RNOR basics</span></div>
+  <div class="open-q"><div class="open-q-tag">Topics covered</div><p>NRO/NRE account conversions · RFC account · Fund flow rules (U.S. → NRE → NRO) · W-8BEN form and Jan 1 2027 deadline · U.S.-India tax treaty · RNOR vs ROR timeline · U.S. stock sale strategy · Crypto tax risk · Address update with U.S. FIs</p></div>
+  <div class="open-q"><div class="open-q-tag">Key decisions</div><p>NRO → regular savings by Dec 31 2026 · NRE → RFC or close · Fund flow: U.S. bank → NRE → NRO only · Crypto: sell before ROR · W-8BEN update by Jan 1 2027 · U.S. does not tax NRAs on capital gains · RNOR ends Mar 31 2028</p></div>
+
+  <div class="section-header"><span class="section-title">Session 2 — 401(k) withdrawal strategy</span></div>
+  <div class="open-q"><div class="open-q-tag">Topics covered</div><p>401(k) withdrawal plan across 2026/2027/2028 · Tax treatment as Resident vs NRA · 10% early withdrawal penalty · Three-tranche withdrawal strategy · Section 89A and Form 10EEE · Estate tax flagged</p></div>
+  <div class="open-q"><div class="open-q-tag">Key decisions</div><p>No withdrawal in 2026 (still resident, high income) · Withdraw ~$80k each in 2027 (~$20,312 tax+penalty per person) · Withdraw remaining ~$76,896 each in Q1 2028 (~$19,319 per person) · Total effective rate: ~25.26%</p></div>
+
+  <div class="section-header"><span class="section-title">Session 3 — Estate taxes, Roth vs Traditional, IRA rollover</span></div>
+  <div class="open-q"><div class="open-q-tag">Topics covered</div><p>Estate tax NRA threshold ($60k, 18-40%) · U.S. trust for non-401k assets · 401(k) cannot go in trust · Life insurance as hedge · Roth vs Traditional treatment · IRA rollover mechanics · Section 89A/10EEE in depth · U.S. tax filing as NRA</p></div>
+  <div class="open-q"><div class="open-q-tag">Key decisions</div><p>Estate tax threshold as NRA: $60k · Trust recommended for all non-401k U.S. assets — set up before May 26 · CPA's California attorney: ~$1,200 · Roll 401(k) → IRA post-employment (no tax event) · Roth: if retained, do NOT file 10EEE; invest in non-dividend-yielding assets</p></div>
+
+  <div class="section-header"><span class="section-title">Session 4 — Stocks, RSUs, crypto, Section 54F, property</span></div>
+  <div class="open-q"><div class="open-q-tag">Topics covered</div><p>RNOR golden window (Jan 2027–Mar 2028 = zero tax both countries) · Three options for stocks/RSUs · Tax loss harvesting in 2026 · India LTCG/STCG (14.95% vs 30%) · Section 54F: stocks → residential property exemption · Dual-status 2026 U.S. tax return · Brokerage transition to Fidelity/Schwab · Crypto ETF confirmed as compliant alternative · India mutual funds vs ETFs post-return</p></div>
+  <div class="open-q"><div class="open-q-tag">Key decisions</div><p>Sell loss-making assets in 2026 to harvest losses ($3k/yr deductible) · Sell and rebuy profitable stocks in RNOR window to reset cost basis · Do not sell reacquired stocks until 2-year LTCG mark (earliest 2029) · Section 54F: reinvest entire sale proceeds in residential property → proportional CG exemption · Buy Kolkata property in one name only · Intuit RSU value corrected to ~$3k</p></div>
+</div>
+
+</div><!-- end container -->
+
+<script>
+const items=[
+  {id:'A19',title:'Engage U.S. estate attorney — create trust for non-401k assets',why:'Estate tax threshold as NRA drops to $60k. All U.S. assets above that taxed at 18–40% on death. Trust protects brokerage and bank accounts. Must be set up while in the U.S.',owner:'both',deadline:'Before May 26, 2026',urgency:'red'},
+  {id:'TRUST-ATT',title:'Get CPA\'s California estate attorney contact — schedule free first call',why:'Trust setup costs ~$1,200 via CPA\'s recommended attorney vs. ~$4,000 locally. He specialises in returning NRIs and understands the $60k NRA estate tax limit.',owner:'both',deadline:'This week',urgency:'red'},
+  {id:'A39',title:'Move Robinhood holdings to Fidelity or Charles Schwab',why:'Robinhood may restrict NRA accounts post-relocation. Fidelity/Schwab confirmed to allow continued investing. Consolidate under max 2 custodians.',owner:'both',deadline:'Before May 26, 2026',urgency:'red'},
+  {id:'A27',title:'Fidelity meeting — confirm post-relocation buying, Roth conversion option, crypto ETF availability',why:'Need to confirm operational details before executing any strategy. Robinhood transfer and 401(k) rollover strategy both depend on this.',owner:'abhinav',deadline:'This week',urgency:'red'},
+  {id:'A5',title:'Update Indian address with all U.S. financial institutions',why:'Required for NRA tax withholding to apply at correct treaty rates. Without this update, U.S. FIs treat you as a resident and withhold incorrectly.',owner:'both',deadline:'Before May 26, 2026',urgency:'red'},
+  {id:'AUTO-PAY',title:'Review and cancel all auto-debits and standing orders on U.S. bank accounts',why:'Missed payments on dormant accounts cause fees, credit issues, and compliance headaches. Cancel all subscriptions and autopays before departure.',owner:'both',deadline:'Before May 26, 2026',urgency:'red'},
+  {id:'POA',title:'Execute Power of Attorney (or Special POA) before leaving',why:'Needed to manage U.S. affairs remotely — signing documents, closing accounts, legal matters. Much harder to arrange from India.',owner:'both',deadline:'Before May 26, 2026',urgency:'red'},
+  {id:'INS',title:'Start an India health and life insurance policy now',why:'Most India policies have a 2-year waiting period on coverage. Starting now means you are covered by mid-2028. Waiting until you return loses those 2 years.',owner:'both',deadline:'ASAP — before May 26',urgency:'red'},
+  {id:'A24',title:'Evaluate life insurance as hedge against estate tax on retained U.S. assets',why:'For 401(k) (cannot go into trust), life insurance sum can cover estate tax liability. India policy is much cheaper than U.S. per CPA.',owner:'both',deadline:'Before May 26, 2026',urgency:'red'},
+  {id:'DOCS',title:'Gather and save: 3yr bank statements, 5yr U.S. tax returns, investment records, ID proofs',why:'Required for Indian compliance filings, foreign asset disclosures, and CPA work. Much harder to retrieve after leaving.',owner:'both',deadline:'Before May 26, 2026',urgency:'red'},
+  {id:'A21a',title:'Roll Abhinav\'s 401(k) (Chime + Intuit) → Traditional IRA after last day at Intuit',why:'Lower fees, more investment options, no tax event. Cannot be done while still employed. CPA recommends Traditional IRA.',owner:'abhinav',deadline:'After last day at Intuit',urgency:'red'},
+  {id:'A21b',title:'Roll Ameya\'s 401(k) (McKinsey x2) → IRA after last day at McKinsey',why:'Same as above. Confirm Roth vs. Traditional before deciding rollover type.',owner:'ameya',deadline:'After last day at McKinsey',urgency:'red'},
+  {id:'A18',title:'Confirm Ameya\'s McKinsey 401(k) — fully Roth, Traditional, or mixed?',why:'Roth and Traditional have very different tax treatment. The entire 401(k) withdrawal strategy for Ameya depends on this.',owner:'ameya',deadline:'Immediately',urgency:'red'},
+  {id:'A17',title:'Confirm with CPA: handle Abhinav\'s two 401(k)s (Chime + Intuit) — consolidate or separate?',why:'Affects withdrawal math in 2027/2028. Need clarity before IRA rollover.',owner:'cpa',deadline:'Before rollover',urgency:'red'},
+  {id:'A28',title:'Update Google Sheet — correct Intuit RSU value to ~$3k, remove unvested $21k figure',why:'Sheet has incorrect data which affects overall asset picture and tax calculations.',owner:'abhinav',deadline:'Immediately',urgency:'red'},
+  {id:'A29',title:'Update current market values of all stocks, RSUs, and crypto in Google Sheet',why:'Values have declined from when originally entered. Accurate picture needed for tax planning.',owner:'abhinav',deadline:'Immediately',urgency:'red'},
+  {id:'A33',title:'Add VCat/AIF startup investments to Google Sheet (Rotoris, Atomgrid, Light Fury, Pointo)',why:'CPA flagged these are missing from the sheet. Affects overall asset picture and future India tax disclosures.',owner:'abhinav',deadline:'This week',urgency:'red'},
+  {id:'A36',title:'Share to-do list with timeline to CPA for review',why:'CPA offered to cross-check your plan against their exhaustive checklist. Best done before departure.',owner:'abhinav',deadline:'This week',urgency:'red'},
+  {id:'CLOSE-BANKS',title:'Close all U.S. bank accounts except Wells Fargo (Abhinav) and Bank of America (Ameya)',why:'Retain only 1 account each to simplify compliance and reduce FBAR/8938 reporting burden. Fewer accounts = less annual complexity.',owner:'both',deadline:'Before or shortly after departure',urgency:'red'},
+  {id:'RES-TERM',title:'File residency termination statement with 1040-NR (last year of U.S. residency)',why:'Mandatory under Treasury Reg 26 CFR §301.7701(b)-8. Not discussed in any session. Raise with CPA immediately — non-compliance is a risk.',owner:'cpa',deadline:'With 2026 tax return',urgency:'amber'},
+  {id:'A30',title:'Sell crypto (Bitcoin & Ethereum) in 2026 to book losses; reinvest in crypto ETFs',why:'Crypto currently in loss. Booking loss in 2026 offsets up to $3k ordinary income ($1.5k each). Cannot hold direct crypto in India. Crypto ETF is the compliant alternative for continued exposure.',owner:'both',deadline:'2026, before NRA status',urgency:'amber'},
+  {id:'A31',title:'Identify stocks/ETFs currently in loss — sell in 2026 to harvest tax losses',why:'Once NRA, losses on U.S. assets provide no U.S. tax benefit. Use losses in 2026 while still resident. Up to $3k deductible per year ($1.5k each for Abhinav and Ameya).',owner:'both',deadline:'2026',urgency:'amber'},
+  {id:'A34',title:'Decide with CPA: dual-status vs. full-year resident filing for 2026 U.S. tax return',why:'Dual-status means gains made after May departure (as NRA) are not taxed in U.S. More complex filing — paper only, no standard deduction for NRA period.',owner:'both',deadline:'Before 2026 tax filing',urgency:'amber'},
+  {id:'A1',title:'Convert Abhinav\'s NRO account to regular savings bank account',why:'NRO must be converted after becoming resident in India. Deadline: Dec 31, 2026 (6 months after return).',owner:'abhinav',deadline:'By Dec 31, 2026',urgency:'amber'},
+  {id:'A2',title:'Convert Ameya\'s NRE account to RFC or close it',why:'NRE account becomes invalid once resident status changes. RFC preserves USD and keeps interest tax-free during RNOR.',owner:'ameya',deadline:'On/after return to India',urgency:'amber'},
+  {id:'A3',title:'Open RFC (Resident Foreign Currency) account',why:'Best vehicle for returning NRIs to hold USD long-term. Interest tax-free during RNOR. Can be held for life.',owner:'both',deadline:'After return to India',urgency:'amber'},
+  {id:'A4',title:'Clarify Axis Bank NRE and NRO account treatment with CPA',why:'Flagged twice as "please check" in Session 1 notes. Resolve before conversion decisions are made.',owner:'cpa',deadline:'TBD',urgency:'amber'},
+  {id:'MAXOUT',title:'Max out Ameya\'s 401(k) contributions through May (last months of employment)',why:'CPA checklist recommends maxing out while still employed. Tax-deferred growth and last opportunity before leaving U.S.',owner:'ameya',deadline:'Through May 2026',urgency:'amber'},
+  {id:'A6',title:'Update W-8BEN at all U.S. financial institutions',why:'Required for treaty rates to apply on interest, dividends, and capital gains. Mandatory update deadline: Jan 1, 2027.',owner:'both',deadline:'By Jan 1, 2027',urgency:'amber'},
+  {id:'A11',title:'Do NOT withdraw from any 401(k) in 2026 — no action needed',why:'Still U.S. resident in 2026. MFJ + high combined income pushes withdrawal into 32–37% bracket. Far more efficient to wait for NRA status in 2027.',owner:'both',deadline:'2026 — no action needed',urgency:'amber'},
+  {id:'A26',title:'Review 401(k) withdrawal calculations with CPA before 2027',why:'Current calculation: ~$20k tax+penalty per person in 2027 (~25% effective rate). Confirm math with updated balance and growth estimates.',owner:'both',deadline:'Before end of 2026',urgency:'amber'},
+  {id:'A38',title:'Schedule pre-departure call with CPA (near May travel date)',why:'CPA offered a pre-departure check-in call. Good time to finalize outstanding items and confirm execution plan.',owner:'abhinav',deadline:'April/May 2026',urgency:'amber'},
+  {id:'A32',title:'Sell and rebuy profitable stocks during RNOR golden window (Jan 2027–Mar 2028)',why:'Zero tax in both countries: NRA in U.S. = no capital gains tax; RNOR in India = no global income tax. Resets cost basis to current price, reducing future India taxes significantly.',owner:'both',deadline:'Jan 2027–Mar 31, 2028',urgency:'green'},
+  {id:'A12',title:'Withdraw ~$80k each from 401(k) in 2027 as NRA',why:'Tax: ~$12,312 federal + $8,000 penalty = ~$20,312 per person. Far better than 30%+ India slab rate once ROR. Stays within 3rd U.S. tax bracket.',owner:'both',deadline:'Calendar year 2027',urgency:'green'},
+  {id:'A13',title:'Withdraw remaining 401(k) balance (~$76,896 each) in Q1 2028',why:'Must complete before Apr 1, 2028 (start of ROR status). Tax: ~$19,319 per person. Total effective rate across full strategy: ~25.26%.',owner:'both',deadline:'By Mar 31, 2028',urgency:'green'},
+  {id:'A35',title:'Buy Kolkata property in one name only (not joint)',why:'Delhi NCR property is joint = counts as one property each. Buying Kolkata in one name preserves a fresh Section 54F exemption opportunity for the other spouse.',owner:'both',deadline:'Before purchase decision',urgency:'green'},
+  {id:'LTCG',title:'Do not sell reacquired stocks until the 2-year LTCG mark (earliest 2029 if reacquired in 2027)',why:'India LTCG rate is ~14.95% for assets held >2 years. STCG (under 2 years) taxed at slab rate up to 30%. The difference is significant — wait for the 2-year mark.',owner:'both',deadline:'From 2029 onwards',urgency:'green'},
+  {id:'89A',title:'File Section 89A / Form 10EEE in first ROR ITR — only if certain about not returning to U.S.',why:'Aligns India tax event on 401(k)/IRA withdrawals with year of actual withdrawal — prevents double taxation. Do NOT file if any chance of returning to U.S. Irreversible.',owner:'both',deadline:'First ROR ITR (from Apr 2028)',urgency:'green'},
+  {id:'FOREIGN-DISCLOSE',title:'Disclose all foreign assets in ROR ITR filings',why:'Mandatory once ROR. Penalty is ₹10 lakh under the Black Money Act for non-disclosure. Covers all U.S. accounts, brokerage, retirement accounts, and foreign investments.',owner:'both',deadline:'From Apr 2028 ITR onwards',urgency:'green'},
+];
+
+let activeFilter='all';
+let completed=new Set();
+
+function filter(f,btn){
+  activeFilter=f;
+  document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  renderItems();
+}
+
+function renderItems(){
+  const c=document.getElementById('items-container');
+  const byUrgency={red:[],amber:[],green:[]};
+  items.forEach(item=>{
+    const show=activeFilter==='all'||activeFilter===item.urgency||activeFilter===item.owner;
+    if(show) byUrgency[item.urgency].push(item);
+  });
+  let html='';
+  const sections=[
+    {key:'red',label:'🔴 Before departure — urgent (before May 26, 2026)'},
+    {key:'amber',label:'🟡 2026 — year of return'},
+    {key:'green',label:'🟢 2027–2028 — RNOR execution window'},
+  ];
+  sections.forEach(s=>{
+    const arr=byUrgency[s.key];
+    if(!arr.length) return;
+    html+=`<div><div class="section-header"><span class="section-title">${s.label}</span><span class="section-count">${arr.length} items</span></div>`;
+    arr.forEach(item=>{
+      const done=completed.has(item.id);
+      const ownerLabel={'both':'Abhinav + Ameya','abhinav':'Abhinav','ameya':'Ameya','cpa':'CPA'}[item.owner]||item.owner;
+      html+=`<div class="item-card">
+        <div class="urgency-dot dot-${item.urgency}"></div>
+        <div class="check ${done?'done':''}" onclick="toggle('${item.id}')"><div class="check-mark"></div></div>
+        <div class="item-body">
+          <div class="item-title ${done?'done':''}">${item.title}</div>
+          <div class="item-why">${item.why}</div>
+          <div class="item-meta">
+            <span class="meta-tag">${item.deadline}</span>
+            <span class="meta-tag meta-owner">${ownerLabel}</span>
+          </div>
+        </div>
+      </div>`;
+    });
+    html+='</div>';
+  });
+  if(!html) html='<div class="empty-state">No items match this filter.</div>';
+  c.innerHTML=html;
+  updateProgress();
+}
+
+function toggle(id){
+  if(completed.has(id)) completed.delete(id);
+  else completed.add(id);
+  renderItems();
+}
+
+function updateProgress(){
+  const total=items.length;
+  const done=completed.size;
+  const pct=Math.round((done/total)*100);
+  document.getElementById('prog-label').textContent=done+' of '+total+' items completed ('+pct+'%)';
+  document.getElementById('prog-fill').style.width=pct+'%';
+}
+
+function showTab(t,btn){
+  document.querySelectorAll('.tab').forEach(b=>b.classList.remove('active'));
+  document.querySelectorAll('.tab-content').forEach(c=>c.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('tab-'+t).classList.add('active');
+}
+
+renderItems();
+</script>
+</body>
+</html>
